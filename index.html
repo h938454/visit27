@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Látogatási portál</title>
+<meta name="description" content="Belső, többfelhasználós tervezőfelület a 2027. I. félévi látogatásokhoz. Csak meghívott, kétlépcsős azonosítással belépett tagoknak.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="demoBar" class="demobar hide" role="note">DEMO MÓD <small>– helyi próbaadatok ebben a böngészőben; nincs szerverkapcsolat. Belépés: bármilyen e-mail és jelszó, a kód 000000.</small></div>
+
+<!-- ======================= BELÉPÉS ======================= -->
+<div id="authView" class="auth hide">
+ <div class="authcard" id="authCard" aria-live="polite"></div>
+</div>
+
+<!-- ======================= ALKALMAZÁS ======================= -->
+<div id="appView" class="hide">
+<header class="top"><div class="wrap">
+ <div class="ttl"><div><h1>Látogatási terv – 2027. I. félév</h1>
+ <p class="sub"><span class="badge-int">Belső tervezési anyag</span><button type="button" class="jump" id="jumpMaps">Ugrás a térképekhez ↓</button> <span id="subTxt">Belföldi látogatás hetente egy nap, külföldi út kéthetente (előző esti indulás + egy programnap)</span></p></div>
+ <div class="who"><span id="whoTxt" class="mut" style="font-size:13px"></span><span id="whoRole" class="role"></span>
+  <button class="iconbtn" id="themeBtn" type="button" title="Megjelenés váltása">Téma: automatikus</button>
+  <button class="iconbtn" id="logoutBtn" type="button">Kilépés</button></div></div>
+ <div class="stats" id="stats"></div>
+</div></header>
+<nav class="tabs" aria-label="Fülek"><div class="wrap" role="tablist" id="tabs">
+ <button role="tab" type="button" data-tab="attekintes">Áttekintés</button>
+ <button role="tab" type="button" data-tab="utemterv">Ütemterv</button>
+ <button role="tab" type="button" data-tab="belfold">Belföld</button>
+ <button role="tab" type="button" data-tab="kulfold">Külföld</button>
+ <button role="tab" type="button" data-tab="kovetes">Követés</button>
+ <button role="tab" type="button" data-tab="modszertan">Módszertan</button>
+ <button role="tab" type="button" data-tab="ellenorizendo">Ellenőrizendő</button>
+ <button role="tab" type="button" data-tab="beallitasok">Beállítások</button>
+ <button role="tab" type="button" data-tab="admin" class="adm-only">Admin</button>
+</div></nav>
+<div class="fbar"><div class="wrap">
+ <div class="seg" role="group" aria-label="Típus szűrő" id="fType">
+  <button type="button" data-v="all" aria-pressed="true">Mind</button><button type="button" data-v="belfold" aria-pressed="false">Belföld</button><button type="button" data-v="kulfold" aria-pressed="false">Külföld</button></div>
+ <div class="row" role="group" aria-label="Besorolás szűrő" id="fGrp"></div>
+ <select id="fSt" class="stsel" aria-label="Státusz szűrő"></select>
+ <input type="search" id="q" placeholder="Keresés: város, intézmény, cég…" aria-label="Keresés">
+ <span class="fcount" id="fcount"></span>
+ <button class="btn pri w-only" id="newVisit" type="button">+ Új látogatás</button>
+</div></div>
+<main><div class="wrap">
+
+<section class="tab" id="t-attekintes">
+ <div class="maps" id="terkepek">
+  <div class="card"><div class="maphd"><b>Belföldi látogatások</b><small>sorszám = hét · görgővel vagy két ujjal nagyítható, húzással mozgatható</small></div><div class="mapbox"><div id="mapHU"></div><div class="zoomctl" data-map="mapHU"><button type="button" class="zbtn" data-zoom="in" aria-label="Nagyítás">+</button><button type="button" class="zbtn" data-zoom="out" aria-label="Kicsinyítés">−</button><button type="button" class="zbtn" data-zoom="reset" aria-label="Alapnézet">⟲</button></div></div>
+   <div class="legend"><span><span class="dot d-hu"></span>belföldi nap</span><span>Budapest: a klaszterek egy ponton</span></div></div>
+  <div class="card"><div class="maphd"><b>Külföldi utak</b><small>sorszám = utazás sorrendje · nagyítható, mozgatható</small></div><div class="mapbox"><div id="mapEU"></div><div class="zoomctl" data-map="mapEU"><button type="button" class="zbtn" data-zoom="in" aria-label="Nagyítás">+</button><button type="button" class="zbtn" data-zoom="out" aria-label="Kicsinyítés">−</button><button type="button" class="zbtn" data-zoom="reset" aria-label="Alapnézet">⟲</button></div></div>
+   <div class="legend" id="legEU"></div></div>
+ </div>
+ <div class="weekctl" id="weekctl">
+  <button class="btn pri" id="play" type="button" aria-label="Lejátszás">▶ Lejátszás</button>
+  <button class="btn" id="wPrev" type="button" aria-label="Előző hét">‹</button>
+  <input type="range" id="wk" min="0" max="24" value="0" aria-label="Hét kiválasztása (0 = összes)">
+  <button class="btn" id="wNext" type="button" aria-label="Következő hét">›</button>
+  <span class="wklabel" id="wklabel" aria-live="polite"></span>
+ </div>
+ <div class="weekinfo" id="weekinfo"></div>
+ <h3>Idővonal</h3>
+ <div class="gwrap" id="g1"></div>
+ <div class="legend" id="leg1"></div>
+</section>
+
+<section class="tab" id="t-utemterv">
+ <h2>Ütemterv</h2>
+ <p class="mut" style="margin-top:0">Cellára kattintva megnyílik a látogatás adatlapja; a hét fejlécére kattintva kijelölöd a hetet; a naptár-sorra kattintva a hét összefoglalója jön fel. <span class="w-only">Szerkesztőként egy látogatást <b>áthúzhatsz</b> egy másik hétre (a hét napja megmarad), vagy az adatlapon dátumot választhatsz.</span></p>
+ <div class="gwrap" id="g2"></div>
+ <div class="legend" id="leg2"></div>
+ <div class="note" id="todayNote"></div>
+ <h3>Heti bontás</h3>
+ <div class="tscroll"><table id="weekTable"><thead><tr><th>Hét</th><th>Hétfő</th><th>Belföld</th><th>Külföld</th><th>Naptári megjegyzés</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="tab" id="t-belfold">
+ <h2>Belföldi célpontok pontozása</h2>
+ <p style="margin-top:0">Négy szempont 1–5-ös skálán, súlyozva. A csúszkákkal a súlyok módosíthatók, a rangsor élőben újraszámolódik. <span class="w-only">A „Súlyok mentése” mindenkinél érvényesíti az új súlyokat; a pontszámok a táblázatban szerkeszthetők.</span> Az ütemterv nem változik automatikusan.</p>
+ <div class="card"><div class="sliders" id="sliders"></div>
+  <div class="row"><button class="btn" id="wReset" type="button">Mentett súlyok</button>
+   <button class="btn" id="wOrig" type="button">Eredeti súlyok</button>
+   <button class="btn pri w-only" id="wSave" type="button">Súlyok mentése</button>
+   <button class="btn w-only" id="addKey" type="button">+ Új pontozási kulcs</button>
+   <span class="mut" id="wState" style="font-size:13px"></span></div></div>
+ <h3>Rangsor <small id="rankHint"></small></h3>
+ <div class="tscroll"><table id="scoreTable"></table></div>
+ <div id="scoreSrc"></div>
+</section>
+
+<section class="tab" id="t-kulfold">
+ <h2>Külföldi utak</h2>
+ <p style="margin-top:0" class="mut">Minden út: indulás előző este, egy teljes programnap (egyetem, munkaebéd cégvezetőkkel, minisztérium), hazaút aznap este. A felső szűrősáv a táblázatokra is hat.</p>
+ <div class="tscroll"><table id="tripTable"></table></div>
+ <h3>Országok besorolása</h3>
+ <div class="row" style="margin-bottom:8px"><label for="bizF" style="font-size:13.5px;font-weight:600">Besorolás:</label>
+  <select id="bizF" class="stsel"></select>
+  <button class="btn sm w-only" id="addCountry" type="button">+ Új ország</button></div>
+ <div class="tscroll"><table id="bizTable"></table></div>
+ <p><small>A besorolás nyilvános, idézhető jeleken alapul; tényszerű, belső tervezési célú. A kategóriák neve a Beállítások fülön módosítható.</small></p>
+</section>
+
+<section class="tab" id="t-kovetes">
+ <h2>Követés</h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="card noprint" style="margin-bottom:12px">
+  <div class="row"><button class="btn" id="expCsv" type="button">Ütemterv – CSV</button>
+   <button class="btn" id="expXlsx" type="button">Ütemterv – Excel (XLSX)</button>
+   <button class="btn" id="expIcs" type="button">Naptár (ICS)</button>
+   <button class="btn" id="expPrint" type="button">Nyomtatás / PDF</button></div>
+  <p class="mut" style="font-size:12.5px;margin:8px 0 0">Az ICS-ben a külföldi utak két eseményként szerepelnek: a 0. napi esti kiutazás és az 1. napi programnap (benne a program). A szűrők az exportra is hatnak.</p></div>
+ <div class="tscroll"><table id="trackTable"></table></div>
+</section>
+
+<section class="tab" id="t-modszertan">
+ <h2>Hatékony végrehajtás</h2>
+ <h3>Előkészítési ciklus</h3>
+ <div class="row" style="margin-bottom:4px"><label for="cycSel" style="font-size:13.5px;font-weight:600">Dátumok ehhez a látogatáshoz:</label><select id="cycSel" class="stsel"></select></div>
+ <div class="steps" id="steps"></div>
+ <div class="grid2" id="methodCards"></div>
+</section>
+
+<section class="tab" id="t-ellenorizendo">
+ <h2>Ellenőrizendő tételek</h2>
+ <ul class="tight" id="ellList"></ul>
+ <h3>„Ellenőrizendő” jelölések az adatokban <small id="eCount"></small></h3>
+ <div class="tscroll"><table id="eTable"></table></div>
+ <h3>Feltevések és naptári korlátok</h3>
+ <div class="tscroll"><table id="feltTable"></table></div>
+ <h3>Források</h3>
+ <p><small>A linkek csak kattintásra nyílnak meg.</small></p>
+ <ol class="src" id="srcList"></ol>
+</section>
+
+<section class="tab" id="t-beallitasok">
+ <h2>Beállítások</h2>
+ <div id="setBody"></div>
+</section>
+
+<section class="tab" id="t-admin">
+ <h2>Admin</h2>
+ <div id="admBody"></div>
+</section>
+
+</div></main>
+<footer><div class="wrap"><span>Térképek: országhatárok © EuroGeographics / Eurostat GISCO (CNTR_RG_60M_2020); megyehatárok: NUTS3, Eurostat GISCO alapján.</span><span><b>Belső tervezési anyag</b> · <span id="modeTxt"></span></span></div></footer>
+<div id="ovl"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true"><div class="dh" id="dHead"></div><div class="db" id="dBody"></div><div class="dnav" id="dNav"></div></aside>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script src="assets/terkep-geo.js"></script>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
