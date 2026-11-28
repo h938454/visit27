@@ -4,9 +4,9 @@
 // úgyis látja őket; a védelmet az adatbázis RLS-szabályai adják. A service_role (secret) kulcsot SOHA
 // ne írd ide, és senkinek ne küldd el.
 window.PORTAL_CONFIG = {
-  supabaseUrl: '',            // pl. 'https://abcdefghijklmnop.supabase.co'
-  supabaseAnonKey: '',        // a projekt anon / publishable kulcsa
-  redirectUrl: '',            // üresen: az aktuális oldal címe; élesben pl. 'https://<felhasznalo>.github.io/<repo>/'
+  supabaseUrl: 'https://fecxgfxxkqvizbcxqlxl.supabase.co',            // pl. 'https://abcdefghijklmnop.supabase.co'
+  supabaseAnonKey: 'sb_publishable_-25HGv1vcYKmCs0NSt-RXg_npmq4tCX',        // a projekt anon / publishable kulcsa
+  redirectUrl: 'https://h938454.github.io/visit27/',            // üresen: az aktuális oldal címe; élesben pl. 'https://<felhasznalo>.github.io/<repo>/'
   inaktivitasOra: 8,          // ennyi óra tétlenség után automatikus kiléptetés (az adatbázis 'biztonsag' beállítása felülírja)
   kilepesBongeszoBezarasakor: true  // true: a munkamenet a böngészőlap / böngésző bezárásakor megszűnik (sessionStorage)
 };
